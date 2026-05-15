@@ -16,18 +16,19 @@ Para responder a isso, construímos uma arquitetura de **Data Lakehouse local**,
 O projeto utiliza o padrão de camadas de um Data Lake (Raw e Processed), orquestrado em um ambiente conteinerizado.
 
 ```mermaid
+
 graph TD
-    subgraph Ingestão (Extract)
+    subgraph Ingestao ["Ingestão (Extract)"]
         API_YF[yfinance API] -->|Série Histórica| RAW_FIN[(Camada Raw: S3/MinIO)]
         GEO_DATA[GeoPandas/Scraping] -->|Coordenadas| RAW_GEO[(Camada Raw: S3/MinIO)]
     end
 
-    subgraph Processamento (Transform)
+    subgraph Processamento ["Processamento (Transform)"]
         RAW_FIN --> SPARK_JOB[PySpark: Cálculo de Volatilidade]
         RAW_GEO --> GEO_JOB[GeoPandas: Projeção UTM e Distância Métrica]
     end
 
-    subgraph Analytics (Load & Serve)
+    subgraph Analytics ["Analytics (Load & Serve)"]
         SPARK_JOB -->|Parquet| PROC_FIN[(Camada Processed: S3/MinIO)]
         GEO_JOB -->|Parquet| PROC_GEO[(Camada Processed: S3/MinIO)]
         PROC_FIN --> SPARK_SQL[Spark SQL: JOIN Espacial-Financeiro]
